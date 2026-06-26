@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Performance Chart</title>
+</head>
+<body>
+
+<h1>Your Performance Chart</h1>
+
+<img src="{{ url_for('static', filename=chart_image) }}"
+     width="700">
+
+<br><br>
+
+<a href="/dashboard">
+    <button>Back to Dashboard</button>
+</a>
+
+</body>
+</html>

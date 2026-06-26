@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <title>History</title>
+</head>
+<body>
+
+<h1>Interview History</h1>
+
+<table border="1">
+
+<tr>
+    <th>Category</th>
+    <th>Score</th>
+    <th>Total</th>
+</tr>
+
+{% for row in results %}
+
+<tr>
+    <td>{{row[0]}}</td>
+    <td>{{row[1]}}</td>
+    <td>{{row[2]}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<a href="/dashboard">
+    <button>Back</button>
+</a>
+
+</body>
+</html>

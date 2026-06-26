@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <title>Interview</title>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>{{category}} Interview</h1>
+
+<form action="/submit_answers" method="POST">
+
+{% for question in questions %}
+
+    <h3>{{question[2]}}</h3>
+
+    <input type="hidden"
+           name="question{{loop.index}}"
+           value="{{question[0]}}">
+
+    <textarea name="answer{{loop.index}}"
+              rows="4"
+              cols="50"
+              required></textarea>
+
+    <br><br>
+
+{% endfor %}
+
+<input type="hidden"
+       name="total_questions"
+       value="{{questions|length}}">
+
+<input type="hidden"
+       name="category"
+       value="{{category}}">
+
+<button type="submit">
+    Submit Answers
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
