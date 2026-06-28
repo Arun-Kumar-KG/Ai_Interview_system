@@ -11,6 +11,179 @@ body{
     align-items: center;
 }
 
+/* ===== ANIMATED LOGIN PAGE ===== */
+
+.login-page{
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 212, 59, 0.9), transparent 22%),
+        radial-gradient(circle at 85% 18%, rgba(0, 216, 255, 0.7), transparent 24%),
+        radial-gradient(circle at 80% 82%, rgba(255, 64, 129, 0.65), transparent 24%),
+        linear-gradient(135deg, #5135d9 0%, #0099f7 43%, #ff5f6d 100%);
+    background-size: 140% 140%;
+    animation: loginGradient 12s ease-in-out infinite alternate;
+}
+
+.login-page::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
+    pointer-events: none;
+}
+
+.login-bg-shape{
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(2px);
+    opacity: 0.75;
+    animation: floatShape 8s ease-in-out infinite;
+}
+
+.shape-one{
+    width: 160px;
+    height: 160px;
+    left: 8%;
+    top: 12%;
+    background: #ffdd57;
+}
+
+.shape-two{
+    width: 110px;
+    height: 110px;
+    right: 13%;
+    top: 18%;
+    background: #37f2ff;
+    animation-delay: -2s;
+}
+
+.shape-three{
+    width: 190px;
+    height: 190px;
+    right: 8%;
+    bottom: 10%;
+    background: #ff4fa3;
+    animation-delay: -4s;
+}
+
+.login-card{
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(255,255,255,0.65);
+    backdrop-filter: blur(18px);
+    animation: cardEntrance 0.8s ease both;
+}
+
+.login-card::before{
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 6px;
+    background: linear-gradient(90deg, #ff4fa3, #ffdd57, #37f2ff, #7c4dff);
+}
+
+.login-badge{
+    display: inline-block;
+    padding: 7px 14px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: rgba(81,53,217,0.12);
+    color: #5135d9;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0;
+}
+
+.login-card h1{
+    background: linear-gradient(90deg, #5135d9, #0099f7, #ff4fa3);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.login-card h2{
+    color: #273047;
+}
+
+.login-card input[type="email"],
+.login-card input[type="password"]{
+    border: 2px solid transparent;
+    background:
+        linear-gradient(white, white) padding-box,
+        linear-gradient(90deg, rgba(81,53,217,0.35), rgba(0,153,247,0.35), rgba(255,79,163,0.35)) border-box;
+}
+
+.login-card input:focus{
+    border-color: transparent;
+    box-shadow: 0px 0px 0px 4px rgba(55,242,255,0.18);
+}
+
+.login-card button{
+    background: linear-gradient(90deg, #5135d9, #0099f7, #ff4fa3);
+    background-size: 200% 100%;
+    box-shadow: 0 12px 24px rgba(81,53,217,0.3);
+    animation: buttonGlow 3s ease-in-out infinite alternate;
+}
+
+.login-card button:hover{
+    background-position: 100% 0;
+    transform: translateY(-2px) scale(1.02);
+}
+
+.login-card a{
+    color: #5135d9;
+    font-weight: bold;
+}
+
+.login-card a:hover{
+    color: #ff4fa3;
+}
+
+@keyframes loginGradient{
+    from{
+        background-position: 0% 50%;
+    }
+    to{
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes floatShape{
+    0%, 100%{
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50%{
+        transform: translate3d(22px, -28px, 0) scale(1.08);
+    }
+}
+
+@keyframes cardEntrance{
+    from{
+        opacity: 0;
+        transform: translateY(22px) scale(0.96);
+    }
+    to{
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes buttonGlow{
+    from{
+        box-shadow: 0 12px 24px rgba(81,53,217,0.3);
+    }
+    to{
+        box-shadow: 0 16px 34px rgba(255,79,163,0.35);
+    }
+}
+
 /* ===== MAIN CONTAINER ===== */
 
 .container{
