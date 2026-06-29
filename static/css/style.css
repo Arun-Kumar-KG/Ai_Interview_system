@@ -4,11 +4,34 @@ body{
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
-    background: linear-gradient(to right, #1e3c72, #2a5298);
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    color: #273047;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(255, 221, 87, 0.7), transparent 22%),
+        radial-gradient(circle at 90% 12%, rgba(55, 242, 255, 0.55), transparent 24%),
+        radial-gradient(circle at 82% 88%, rgba(255, 79, 163, 0.55), transparent 24%),
+        linear-gradient(135deg, #5135d9 0%, #0099f7 42%, #ff5f6d 100%);
+    background-size: 140% 140%;
+    animation: loginGradient 14s ease-in-out infinite alternate;
+}
+
+body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.13) 1px, transparent 1px);
+    background-size: 46px 46px;
+    pointer-events: none;
+}
+
+.site-page{
+    padding: 28px;
+    box-sizing: border-box;
 }
 
 /* ===== ANIMATED LOGIN PAGE ===== */
@@ -188,31 +211,69 @@ body{
 
 .container{
     width: 450px;
-    background: white;
+    max-width: calc(100vw - 56px);
+    background: rgba(255,255,255,0.9);
     padding: 40px;
+    border: 1px solid rgba(255,255,255,0.68);
     border-radius: 15px;
-    box-shadow: 0px 8px 25px rgba(0,0,0,0.2);
+    box-shadow: 0px 18px 45px rgba(39,48,71,0.22);
     text-align: center;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    backdrop-filter: blur(18px);
+    animation: cardEntrance 0.75s ease both;
+}
+
+.container::before{
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 7px;
+    background: linear-gradient(90deg, #ff4fa3, #ffdd57, #37f2ff, #7c4dff);
+}
+
+.wide-card{
+    width: min(900px, calc(100vw - 56px));
+}
+
+.chart-card{
+    width: min(820px, calc(100vw - 56px));
+}
+
+.dashboard-card button{
+    margin-top: 6px;
+}
+
+.page-card{
+    animation: cardEntrance 0.75s ease both, softPulse 6s ease-in-out infinite alternate;
 }
 
 /* ===== HEADINGS ===== */
 
 h1{
-    color: #1e3c72;
     margin-bottom: 10px;
     font-size: 32px;
+    background: linear-gradient(90deg, #5135d9, #0099f7, #ff4fa3);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
 }
 
 h2{
-    color: #444;
+    color: #273047;
     margin-bottom: 25px;
     font-size: 22px;
 }
 
 h3{
     text-align: left;
-    color: #333;
+    color: #273047;
     margin-bottom: 10px;
+    padding: 12px 14px;
+    border-left: 5px solid #ff4fa3;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255,79,163,0.12), rgba(55,242,255,0.1));
 }
 
 /* ===== INPUT FIELDS ===== */
@@ -224,20 +285,23 @@ textarea{
     width: 100%;
     padding: 12px;
     margin-bottom: 20px;
-    border: 1px solid #ccc;
+    border: 2px solid transparent;
     border-radius: 8px;
     font-size: 16px;
     transition: 0.3s;
     box-sizing: border-box;
+    background:
+        linear-gradient(white, white) padding-box,
+        linear-gradient(90deg, rgba(81,53,217,0.35), rgba(0,153,247,0.35), rgba(255,79,163,0.35)) border-box;
 }
 
 /* ===== INPUT FOCUS EFFECT ===== */
 
 input:focus,
 textarea:focus{
-    border-color: #2a5298;
+    border-color: transparent;
     outline: none;
-    box-shadow: 0px 0px 8px rgba(42,82,152,0.4);
+    box-shadow: 0px 0px 0px 4px rgba(55,242,255,0.18);
 }
 
 /* ===== BUTTONS ===== */
@@ -245,7 +309,8 @@ textarea:focus{
 button{
     width: 100%;
     padding: 12px;
-    background: #1e3c72;
+    background: linear-gradient(90deg, #5135d9, #0099f7, #ff4fa3);
+    background-size: 200% 100%;
     color: white;
     border: none;
     border-radius: 8px;
@@ -253,59 +318,111 @@ button{
     cursor: pointer;
     transition: 0.3s;
     margin-top: 10px;
+    box-shadow: 0 12px 24px rgba(81,53,217,0.28);
+    animation: buttonGlow 3.5s ease-in-out infinite alternate;
 }
 
 /* ===== BUTTON HOVER ===== */
 
 button:hover{
-    background: #16325c;
-    transform: scale(1.03);
+    background-position: 100% 0;
+    transform: translateY(-2px) scale(1.02);
 }
 
 /* ===== LINKS ===== */
 
 a{
     text-decoration: none;
+    color: #5135d9;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+a:hover{
+    color: #ff4fa3;
 }
 
 /* ===== TABLE STYLE ===== */
 
 table{
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     margin-top: 20px;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(39,48,71,0.12);
 }
 
 table th{
-    background: #1e3c72;
+    background: linear-gradient(90deg, #5135d9, #0099f7);
     color: white;
     padding: 12px;
 }
 
 table td{
     padding: 12px;
-    border: 1px solid #ddd;
+    border: 1px solid rgba(81,53,217,0.08);
+    background: rgba(255,255,255,0.82);
 }
 
 table tr:nth-child(even){
-    background: #f2f2f2;
+    background: rgba(55,242,255,0.08);
+}
+
+table tr{
+    transition: 0.25s;
+}
+
+table tr:hover td{
+    background: rgba(255,221,87,0.18);
 }
 
 /* ===== RESULT SCORE ===== */
 
 .score{
     font-size: 28px;
-    color: green;
+    color: #10a85d;
     font-weight: bold;
     margin: 20px 0;
+}
+
+.chart-card img{
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(81,53,217,0.16);
+    box-shadow: 0 12px 26px rgba(39,48,71,0.16);
+}
+
+.wrong-page h1{
+    background: linear-gradient(90deg, #ff4fa3, #ff5f6d, #ffdd57);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+@keyframes softPulse{
+    from{
+        box-shadow: 0px 18px 45px rgba(39,48,71,0.22);
+    }
+    to{
+        box-shadow: 0px 22px 55px rgba(0,153,247,0.24);
+    }
 }
 
 /* ===== RESPONSIVE ===== */
 
 @media(max-width: 500px){
 
+    .site-page{
+        padding: 16px;
+    }
+
     .container{
-        width: 90%;
+        width: 100%;
+        max-width: calc(100vw - 32px);
         padding: 25px;
     }
 

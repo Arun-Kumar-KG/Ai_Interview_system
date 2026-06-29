@@ -2,8 +2,12 @@
 <html>
 <head>
     <title>Performance Chart</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="site-page chart-page">
+
+<div class="container page-card chart-card">
 
 <h1>Your Performance Chart</h1>
 
@@ -15,6 +19,8 @@
 <a href="/dashboard">
     <button>Back to Dashboard</button>
 </a>
+
+</div>
 
 </body>
 </html>
