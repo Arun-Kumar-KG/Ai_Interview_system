@@ -1,28 +1,206 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
+{% block title %}Interview results | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page results-page{% endblock %}
 
-    <title>Result</title>
+{% block content %}
+{% set current_step = 4 %}
+{% set overall_score = interview.overall_score if interview.overall_score is defined and interview.overall_score is not none else interview.score|default(0, true) %}
+{% set dimension_scores = dimensions|default({}, true) %}
+{% set strengths = interview.strengths_list|default([], true) %}
+{% set improvements = interview.improvements_list|default([], true) %}
+{% set evaluated_answers = answers|default([], true) %}
+{% include "_stepper.html" %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+<div class="results-shell">
+    <header class="results-heading">
+        <div>
+            <p class="eyebrow">Interview complete</p>
+            <h1>Your feedback report</h1>
+            <p class="lede">{{ interview.role }} · {{ interview.completed_display or interview.date or interview.created_at or 'Completed interview' }}</p>
+        </div>
+        <a class="button button--primary" href="/interviews/{{ interview.id }}/report.pdf">Download PDF report <span aria-hidden="true">↓</span></a>
+    </header>
 
-</head>
+    {% if fallback_notice %}
+    <div class="alert alert--warning" role="status">
+        <span class="alert__icon" aria-hidden="true">i</span>
+        <span>{{ fallback_notice }}</span>
+    </div>
+    {% endif %}
 
-<body class="site-page result-page">
+    <section class="result-overview card" aria-labelledby="overview-title">
+        <div class="score-summary">
+            <div class="score-ring" style="--score: {{ overall_score|int }}" role="img" aria-label="Overall score: {{ overall_score|round|int }} out of 100">
+                <div class="score-ring__inner">
+                    <strong>{{ overall_score|round|int }}</strong>
+                    <span>out of 100</span>
+                </div>
+            </div>
+            <div>
+                <p class="eyebrow">Overall score</p>
+                <h2 id="overview-title">
+                    {% if interview.readiness %}{{ interview.readiness }}
+                    {% elif overall_score >= 85 %}Interview ready
+                    {% elif overall_score >= 70 %}Strong foundation
+                    {% elif overall_score >= 50 %}Good progress
+                    {% else %}Room to grow{% endif %}
+                </h2>
+                <p>{{ interview.summary or interview.feedback or 'Review the detailed feedback below to sharpen your next response.' }}</p>
+            </div>
+        </div>
 
-<div class="container page-card result-card">
+        <div class="session-summary">
+            <dl>
+                <div><dt>Role</dt><dd>{{ interview.role }}</dd></div>
+                <div><dt>Difficulty</dt><dd>{{ interview.difficulty|default('Intermediate', true)|title }}</dd></div>
+                <div><dt>Questions</dt><dd>{{ evaluated_answers|length }}</dd></div>
+                <div><dt>Skills</dt><dd>{{ interview.skills|join(', ') if interview.skills is not string else interview.skills }}</dd></div>
+            </dl>
+        </div>
+    </section>
 
-    <h1>Interview Result</h1>
+    {% if dimension_scores %}
+    <section class="result-chart-grid">
+        <div class="card chart-panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Performance profile</p>
+                    <h2>Four-dimension score</h2>
+                </div>
+            </div>
+            <div class="radar-chart-wrap">
+                <canvas id="dimension-chart" data-dimensions="{{ dimension_scores|tojson|forceescape }}" role="img" aria-label="Radar chart of your four interview performance dimensions"></canvas>
+            </div>
+        </div>
 
-    <h2>Your Score: {{score}} / {{total}}</h2>
+        <div class="card dimension-panel" aria-labelledby="dimension-title">
+            <p class="eyebrow">Score details</p>
+            <h2 id="dimension-title">Where you stand</h2>
+            <div class="dimension-list">
+                {% for dimension, value in dimension_scores.items() %}
+                <div class="dimension-item">
+                    <div class="dimension-item__label">
+                        <span>{{ dimension|replace('_', ' ')|title }}</span>
+                        <strong>{{ value|round|int }}/100</strong>
+                    </div>
+                    <div class="dimension-bar" role="progressbar" aria-label="{{ dimension|replace('_', ' ')|title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ value|round|int }}">
+                        <span style="--value: {{ value|int }}%"></span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-    <a href="/dashboard">
-        <button>Back to Dashboard</button>
-    </a>
+    <section class="insight-grid" aria-label="Key interview insights">
+        <article class="card insight-card insight-card--positive">
+            <p class="eyebrow">Keep doing</p>
+            <h2>Your strengths</h2>
+            {% if strengths %}
+            <ul class="insight-list">
+                {% for strength in strengths %}<li><span aria-hidden="true">✓</span><span>{{ strength }}</span></li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">Complete feedback was not available for this section.</p>
+            {% endif %}
+        </article>
 
+        <article class="card insight-card insight-card--growth">
+            <p class="eyebrow">Focus next</p>
+            <h2>Areas to improve</h2>
+            {% if improvements %}
+            <ul class="insight-list">
+                {% for improvement in improvements %}<li><span aria-hidden="true">→</span><span>{{ improvement }}</span></li>{% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">Complete feedback was not available for this section.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="section-block" aria-labelledby="answer-review-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Question by question</p>
+                <h2 id="answer-review-title">Detailed answer review</h2>
+            </div>
+            <span class="section-heading__meta">{{ evaluated_answers|length }} answers evaluated</span>
+        </div>
+
+        <div class="answer-review-list">
+            {% for answer in evaluated_answers %}
+            <details class="answer-review card"{% if loop.first %} open{% endif %}>
+                <summary>
+                    <span class="answer-review__number">{{ '%02d'|format(loop.index) }}</span>
+                    <span class="answer-review__title">
+                        <strong>{{ answer.question or answer.question_text }}</strong>
+                        {% if answer.competency %}<small>{{ answer.competency }}</small>{% endif %}
+                    </span>
+                    <span class="answer-review__score">{{ answer.score|default(0, true)|round|int }}/100</span>
+                </summary>
+                <div class="answer-review__content">
+                    <div class="review-block">
+                        <h3>Your answer</h3>
+                        <p>{{ answer.user_answer or answer.answer or 'No answer was recorded.' }}</p>
+                    </div>
+                    <div class="review-block review-block--feedback">
+                        <h3>AI feedback</h3>
+                        <p>{{ answer.feedback or 'No detailed feedback was returned for this answer.' }}</p>
+                    </div>
+                    {% if answer.strengths_list or answer.improvements_list %}
+                    <div class="review-points">
+                        {% if answer.strengths_list %}
+                        <div class="review-block review-block--positive">
+                            <h3>What worked</h3>
+                            <ul>{% for point in answer.strengths_list %}<li>{{ point }}</li>{% endfor %}</ul>
+                        </div>
+                        {% endif %}
+                        {% if answer.improvements_list %}
+                        <div class="review-block review-block--growth">
+                            <h3>Improve next</h3>
+                            <ul>{% for point in answer.improvements_list %}<li>{{ point }}</li>{% endfor %}</ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% set key_points = answer.sample_answer or answer.ideal_points or answer.key_points or answer.ideal_answer %}
+                    {% if key_points %}
+                    <div class="review-block">
+                        <h3>Points to include next time</h3>
+                        {% if key_points is string %}
+                        <p>{{ key_points }}</p>
+                        {% else %}
+                        <ul>{% for point in key_points %}<li>{{ point }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </details>
+            {% else %}
+            <div class="empty-state card">
+                <h3>No answer details are available</h3>
+                <p>The overall result was saved, but per-question feedback could not be loaded.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="result-actions card">
+        <div>
+            <h2>Ready to improve the score?</h2>
+            <p>Use the feedback above, then practise again with a fresh question set.</p>
+        </div>
+        <div class="button-row">
+            <a class="button button--quiet" href="/history">View history</a>
+            <a class="button button--secondary" href="/dashboard">Dashboard</a>
+            <a class="button button--primary" href="/interview/new/role">Start another interview</a>
+        </div>
+    </div>
 </div>
+{% endblock %}
 
-</body>
-</html>
+{% block scripts %}
+{% if dimension_scores %}<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Question administration | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page admin-page{% endblock %}
+
+{% block content %}
+{% set question_list = questions|default([], true) %}
+<header class="admin-header card">
+    <div class="brand" aria-label="InterviewPilot AI administration">
+        <span class="brand__mark" aria-hidden="true">AI</span>
+        <span class="brand__text">InterviewPilot AI Admin</span>
+    </div>
+    <form method="post" action="/admin_logout">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="button button--quiet button--small" type="submit">Log out</button>
+    </form>
+</header>
+
+<div class="admin-layout">
+    <section class="card admin-form-card" aria-labelledby="add-question-title">
+        <p class="eyebrow">Question library</p>
+        <h1 id="add-question-title">Add a question</h1>
+        <p class="muted">Create a reusable manual question with the expected answer used for comparison.</p>
+
+        <form class="stack-form" method="post" action="/admin">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="category">Category</label>
+                <input id="category" name="category" type="text" list="category-options" placeholder="For example, Technical" required>
+                <datalist id="category-options"><option value="HR"><option value="Technical"></datalist>
+            </div>
+            <div class="field">
+                <label for="question">Question</label>
+                <textarea id="question" name="question" rows="4" placeholder="Enter the interview question" required></textarea>
+            </div>
+            <div class="field">
+                <label for="answer">Expected answer</label>
+                <textarea id="answer" name="answer" rows="6" placeholder="Describe the important points a strong answer should contain" required></textarea>
+            </div>
+            <button class="button button--primary button--block" type="submit">Add question</button>
+        </form>
+    </section>
+
+    <section class="card table-card admin-table-card" aria-labelledby="question-list-title">
+        <div class="section-heading section-heading--split">
+            <div>
+                <p class="eyebrow">Current library</p>
+                <h2 id="question-list-title">All questions</h2>
+            </div>
+            <span class="section-heading__meta">{{ question_list|length }} total</span>
+        </div>
+
+        {% if question_list %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Question library table">
+            <table class="data-table admin-table">
+                <caption class="sr-only">All manual interview questions and their expected answers</caption>
+                <thead><tr><th scope="col">ID</th><th scope="col">Category</th><th scope="col">Question</th><th scope="col">Expected answer</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                    {% for q in question_list %}
+                        {% set q_id = q.id if q.id is defined else q[0] %}
+                        {% set q_category = q.category if q.category is defined else q[1] %}
+                        {% set q_question = q.question if q.question is defined else q[2] %}
+                        {% set q_answer = q.answer if q.answer is defined else q[3] %}
+                    <tr>
+                        <td class="muted">#{{ q_id }}</td>
+                        <td><span class="tag tag--muted">{{ q_category }}</span></td>
+                        <td>{{ q_question }}</td>
+                        <td class="admin-answer">{{ q_answer }}</td>
+                        <td>
+                            <form method="post" action="/delete_question/{{ q_id }}" onsubmit="return confirm('Delete this question? This cannot be undone.');">
+                                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                                <button class="button button--danger button--small" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state empty-state--compact">
+            <h3>No questions in the library</h3>
+            <p>Add the first manual question using the form.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

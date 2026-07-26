@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Your interview is ready | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page ready-page{% endblock %}
+
+{% block content %}
+{% set current_step = 3 %}
+{% set competency_list = competencies|default([], true) %}
+{% include "_stepper.html" %}
+
+<div class="ready-shell">
+    <section class="card ready-card" aria-labelledby="ready-title">
+        <div class="ready-card__burst" aria-hidden="true"><span>✓</span></div>
+        <p class="eyebrow">Your questions are ready</p>
+        <h1 id="ready-title">Let’s begin your {{ interview.role }} interview.</h1>
+        <p class="lede">Answer naturally in your own words. You can type every response or use voice input where your browser supports it.</p>
+
+        <dl class="session-facts">
+            <div>
+                <dt>Role</dt>
+                <dd>{{ interview.role }}</dd>
+            </div>
+            <div>
+                <dt>Questions</dt>
+                <dd>{{ interview.question_count or interview.count or 'Ready' }}</dd>
+            </div>
+            <div>
+                <dt>Difficulty</dt>
+                <dd>{{ interview.difficulty|default('Intermediate', true)|title }}</dd>
+            </div>
+        </dl>
+
+        {% if competency_list %}
+        <div class="competency-preview">
+            <h2>What this session covers</h2>
+            <div class="tag-list">
+                {% for competency in competency_list %}<span class="tag">{{ competency }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="ready-notes">
+            <div><strong>Find a quiet spot</strong><span>Voice input works best with low background noise.</span></div>
+            <div><strong>Think aloud</strong><span>Explain decisions and trade-offs, not only the final answer.</span></div>
+            <div><strong>Be specific</strong><span>Examples from projects or experience make answers stronger.</span></div>
+        </div>
+
+        <div class="form-actions form-actions--center">
+            <a class="button button--quiet" href="/dashboard">Not now</a>
+            <a class="button button--primary button--large" href="/interviews/{{ interview.id }}">Start interview <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} — {{ title }} | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page error-page{% endblock %}
+
+{% block content %}
+<section class="card error-card" aria-labelledby="error-title">
+    <span class="error-card__code" aria-hidden="true">{{ code }}</span>
+    <p class="eyebrow">Something interrupted your flow</p>
+    <h1 id="error-title">{{ title }}</h1>
+    <p class="lede">{{ message }}</p>
+    <div class="button-row button-row--center">
+        <a class="button button--primary" href="{{ '/dashboard' if session.get('email') else '/login' }}">{{ 'Return to dashboard' if session.get('email') else 'Return to login' }}</a>
+    </div>
+</section>
+{% endblock %}

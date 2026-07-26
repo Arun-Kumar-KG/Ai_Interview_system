@@ -1,26 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Performance Chart</title>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body class="site-page chart-page">
+{% extends "base.html" %}
 
-<div class="container page-card chart-card">
+{% block title %}Performance chart | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page chart-page{% endblock %}
 
-<h1>Your Performance Chart</h1>
-
-<img src="{{ url_for('static', filename=chart_image) }}"
-     width="700">
-
-<br><br>
-
-<a href="/dashboard">
-    <button>Back to Dashboard</button>
-</a>
-
-</div>
-
-</body>
-</html>
+{% block content %}
+<header class="page-heading">
+    <p class="eyebrow">Progress over time</p>
+    <h1>Your performance chart</h1>
+    <p class="lede">A visual summary of your recorded interview scores.</p>
+</header>
+<section class="card legacy-chart-card">
+    <img src="{{ url_for('static', filename=chart_image) }}" alt="Bar chart comparing recorded interview scores by category">
+    <p class="muted">For detailed score explanations and accessible dimension data, open an interview from your history.</p>
+    <div class="form-actions form-actions--center"><a class="button button--secondary" href="/dashboard">Back to dashboard</a></div>
+</section>
+{% endblock %}

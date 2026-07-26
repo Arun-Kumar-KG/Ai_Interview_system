@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator login | InterviewPilot AI{% endblock %}
+{% block body_class %}auth-page admin-auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-shell auth-shell--single">
+    <section class="card auth-card" aria-labelledby="admin-login-title">
+        <a class="brand brand--auth" href="/login" aria-label="InterviewPilot AI login">
+            <span class="brand__mark" aria-hidden="true">AI</span>
+            <span class="brand__text">InterviewPilot AI</span>
+        </a>
+        <div class="auth-card__heading">
+            <p class="eyebrow">Restricted access</p>
+            <h1 id="admin-login-title">Administrator login</h1>
+            <p>Manage the interview question library.</p>
+        </div>
+
+        <form class="stack-form" method="post" action="/admin_login">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" value="{{ request.form.get('username', '') }}" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="admin-password">Password</label>
+                <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="button button--primary button--block" type="submit">Log in as administrator</button>
+        </form>
+
+        <p class="auth-card__switch"><a href="/login"><span aria-hidden="true">←</span> Return to candidate login</a></p>
+    </section>
+</div>
+{% endblock %}

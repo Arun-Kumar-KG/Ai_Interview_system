@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
-    <title>Login Error</title>
-</head>
-<body class="site-page wrong-page">
-<div class="container page-card">
-<h1>Invalid Email or Password</h1>
-<a href="/login">
-    <button>Back to login Page</button>
-</a>
-</div>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Login unsuccessful | InterviewPilot AI{% endblock %}
+{% block body_class %}auth-page error-page{% endblock %}
+
+{% block content %}
+<section class="card error-card" aria-labelledby="login-error-title">
+    <span class="error-card__code" aria-hidden="true">!</span>
+    <p class="eyebrow">We could not log you in</p>
+    <h1 id="login-error-title">Check your email and password</h1>
+    <p class="lede">The details did not match an account. Try again, or create a new account if this is your first visit.</p>
+    <div class="button-row button-row--center">
+        <a class="button button--primary" href="/login">Try again</a>
+        <a class="button button--quiet" href="/register">Create account</a>
+    </div>
+</section>
+{% endblock %}

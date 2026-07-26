@@ -1,52 +1,51 @@
-<!DOCTYPE html>
-<html>
-<head>
+{% extends "base.html" %}
 
-    <title>Login</title>
+{% block title %}Log in | InterviewPilot AI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
 
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+{% block content %}
+<div class="auth-shell">
+    <section class="auth-intro" aria-labelledby="welcome-title">
+        <a class="brand brand--auth" href="/login" aria-label="InterviewPilot AI home">
+            <span class="brand__mark" aria-hidden="true">AI</span>
+            <span class="brand__text">InterviewPilot AI</span>
+        </a>
+        <p class="eyebrow">Practice with purpose</p>
+        <h1 id="welcome-title">Turn interview nerves into a clear plan.</h1>
+        <p class="lede">Get role-specific questions, answer by voice or text, and receive feedback you can use in your next interview.</p>
+        <ul class="feature-list" aria-label="Platform benefits">
+            <li><span aria-hidden="true">01</span> Questions matched to your role and skills</li>
+            <li><span aria-hidden="true">02</span> Detailed feedback on every answer</li>
+            <li><span aria-hidden="true">03</span> A report you can revisit and download</li>
+        </ul>
+    </section>
 
-<body class="login-page">
+    <section class="card auth-card" aria-labelledby="login-title">
+        <div class="auth-card__heading">
+            <p class="eyebrow">Welcome back</p>
+            <h2 id="login-title">Log in to continue</h2>
+            <p>Resume your practice and track your progress.</p>
+        </div>
 
-<div class="login-bg-shape shape-one"></div>
-<div class="login-bg-shape shape-two"></div>
-<div class="login-bg-shape shape-three"></div>
+        <form class="stack-form" method="post" action="/login">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-<div class="container login-card">
+            <div class="field">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" value="{{ request.form.get('email', '') }}" autocomplete="email" inputmode="email" placeholder="you@example.com" required autofocus>
+            </div>
 
-    <div class="login-badge">Practice smarter</div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
 
-    <h1>AI Interview Preparation System</h1>
+            <button class="button button--primary button--block" type="submit">Log in</button>
+        </form>
 
-    <h2>Login</h2>
-
-    <form method="POST">
-
-        <input type="email"
-               name="email"
-               placeholder="Enter Email"
-               required>
-
-        <input type="password"
-               name="password"
-               placeholder="Enter Password"
-               required>
-
-        <button type="submit">
-            Login
-        </button>
-
-    </form>
-
-    <br>
-
-    <a href="/register">
-        Create New Account
-    </a>
-
+        <p class="auth-card__switch">New here? <a href="/register">Create an account</a></p>
+        <div class="auth-card__divider"><span>Team access</span></div>
+        <a class="button button--quiet button--block" href="/admin_login">Administrator login</a>
+    </section>
 </div>
-
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% set steps = [(1, 'Role'), (2, 'Skills'), (3, 'Interview'), (4, 'Results')] %}
+<nav class="stepper" aria-label="Interview progress">
+    <ol>
+        {% for number, label in steps %}
+        <li class="stepper__item{% if number < current_step %} is-complete{% elif number == current_step %} is-current{% endif %}"{% if number == current_step %} aria-current="step"{% endif %}>
+            <span class="stepper__number" aria-hidden="true">{% if number < current_step %}✓{% else %}{{ number }}{% endif %}</span>
+            <span class="stepper__label">{{ label }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+</nav>

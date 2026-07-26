@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block description %}Practice role-specific interviews and turn every answer into actionable AI feedback.{% endblock %}">
+    <meta name="theme-color" content="#4a32c3">
+    <title>{% block title %}InterviewPilot AI{% endblock %}</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="InterviewPilot AI">
+    <meta property="og:title" content="{{ self.title()|striptags|trim }}">
+    <meta property="og:description" content="{{ self.description()|striptags|trim }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:image" content="{{ request.url_root.rstrip('/') + url_for('static', filename='og.png') }}">
+    <meta property="og:image:alt" content="InterviewPilot AI — practise, improve, and get interview-ready">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ self.title()|striptags|trim }}">
+    <meta name="twitter:description" content="{{ self.description()|striptags|trim }}">
+    <meta name="twitter:image" content="{{ request.url_root.rstrip('/') + url_for('static', filename='og.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}app-page{% endblock %}">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="ambient ambient-three" aria-hidden="true"></div>
+
+    {% if session.get('email') %}
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/dashboard" aria-label="InterviewPilot AI dashboard">
+                <span class="brand__mark" aria-hidden="true">AI</span>
+                <span class="brand__text">InterviewPilot AI</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="/dashboard"{% if request.path == '/dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+                <a href="/history"{% if request.path == '/history' %} aria-current="page"{% endif %}>History</a>
+                <form class="site-nav__form" method="post" action="/logout">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <button class="site-nav__logout" type="submit">Log out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="site-main" id="main-content" tabindex="-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack" aria-live="polite" aria-atomic="true">
+                {% for category, message in messages %}
+                    {% set alert_category = category if category in ['success', 'error', 'warning', 'info'] else 'info' %}
+                    <div class="alert alert--{{ alert_category }}" role="{{ 'alert' if alert_category == 'error' else 'status' }}">
+                        <span class="alert__icon" aria-hidden="true">{{ '!' if alert_category == 'error' else '✓' if alert_category == 'success' else 'i' }}</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

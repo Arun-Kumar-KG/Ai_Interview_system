@@ -1,43 +1,71 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
-    <title>History</title>
-</head>
-<body class="site-page history-page">
+{% extends "base.html" %}
 
-<div class="container page-card wide-card">
+{% block title %}Interview history | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page history-page{% endblock %}
 
-<h1>Interview History</h1>
+{% block content %}
+{% set interview_list = interviews|default([], true) %}
+<header class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Your progress</p>
+        <h1>Interview history</h1>
+        <p class="lede">Revisit feedback, compare scores, and download reports from every completed session.</p>
+    </div>
+    <a class="button button--primary" href="/interview/new/role">Start a new interview</a>
+</header>
 
-<table border="1">
-
-<tr>
-    <th>Category</th>
-    <th>Score</th>
-    <th>Total</th>
-</tr>
-
-{% for row in results %}
-
-<tr>
-    <td>{{row[0]}}</td>
-    <td>{{row[1]}}</td>
-    <td>{{row[2]}}</td>
-</tr>
-
-{% endfor %}
-
-</table>
-
-<br>
-
-<a href="/dashboard">
-    <button>Back</button>
-</a>
-
-</div>
-
-</body>
-</html>
+{% if interview_list %}
+<section class="card table-card" aria-labelledby="history-table-title">
+    <h2 class="sr-only" id="history-table-title">All interview sessions</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Interview history table">
+        <table class="data-table">
+            <caption class="sr-only">Your interview sessions, scores, and report actions</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Role and skills</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in interview_list %}
+                {% set item_score = item.overall_score if item.overall_score is defined and item.overall_score is not none else item.score|default(none) %}
+                <tr>
+                    <td><time>{{ item.completed_display if item.status == 'completed' else item.created_display or item.date or item.created_at or '—' }}</time></td>
+                    <td>
+                        <strong class="table-primary">{{ item.role|default('Practice interview', true) }}</strong>
+                        <span class="table-secondary">{{ item.skills|join(', ') if item.skills is not string else item.skills }}</span>
+                    </td>
+                    <td>
+                        {% if item.status == 'completed' and item_score is not none %}
+                        <strong class="table-score">{{ item_score|round|int }}<small>/100</small></strong>
+                        {% else %}<span class="muted">—</span>{% endif %}
+                    </td>
+                    <td><span class="status-pill status-pill--{{ item.status|default('complete', true)|lower|replace(' ', '-') }}">{{ item.status|default('Complete', true)|replace('_', ' ')|title }}</span></td>
+                    <td>
+                        <div class="table-actions">
+                            {% if item.status == 'completed' %}
+                            <a class="button button--small button--quiet" href="/interviews/{{ item.id }}/result">View result</a>
+                            <a class="button button--small button--secondary" href="/interviews/{{ item.id }}/report.pdf" aria-label="Download PDF report for {{ item.role|default('interview', true) }}">PDF</a>
+                            {% else %}
+                            <a class="button button--small button--secondary" href="/interviews/{{ item.id }}">Continue interview</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="empty-state card" aria-labelledby="empty-history-title">
+    <span class="empty-state__mark" aria-hidden="true">00</span>
+    <h2 id="empty-history-title">No interview history yet</h2>
+    <p>Your scores, detailed feedback, and PDF reports will appear here after your first session.</p>
+    <a class="button button--primary" href="/interview/new/role">Start your first interview</a>
+</section>
+{% endif %}
+{% endblock %}

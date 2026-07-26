@@ -1,55 +1,108 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
+{% block title %}{{ interview.role }} interview | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page interview-page{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+{% block content %}
+{% set current_step = 3 %}
+{% set question_list = questions|default([], true) %}
+{% set answer_map = saved_answers|default({}, true) %}
+{% include "_stepper.html" %}
 
-    <title>Interview</title>
+<div class="interview-shell">
+    <header class="interview-header card">
+        <div>
+            <p class="eyebrow">AI interview in progress</p>
+            <h1>{{ interview.role }}</h1>
+            <div class="tag-list tag-list--compact">
+                <span class="tag">{{ interview.difficulty|default('Intermediate', true)|title }}</span>
+                {% if interview.skills %}<span class="tag tag--muted">{{ interview.skills|join(', ') if interview.skills is not string else interview.skills }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="interview-progress" aria-label="Question progress">
+            <div class="interview-progress__label">
+                <span>Progress</span>
+                <strong><span id="current-question-number">1</span> / {{ question_list|length }}</strong>
+            </div>
+            <div class="progress-track" id="question-progress" role="progressbar" aria-label="Interview completion" aria-valuemin="1" aria-valuemax="{{ question_list|length }}" aria-valuenow="1">
+                <span class="progress-track__fill" id="question-progress-fill"></span>
+            </div>
+        </div>
+    </header>
 
-</head>
+    {% if question_list %}
+    <form id="interview-form" data-interview-id="{{ interview.id }}" method="post" action="/interviews/{{ interview.id }}/submit">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-<body class="site-page interview-page">
+        <div class="question-stack">
+            {% for question in question_list %}
+                {% set saved_answer = answer_map.get(question.id, '') %}
+                {% if not saved_answer %}{% set saved_answer = answer_map.get(question.id|string, '') %}{% endif %}
+            <section class="question-panel card" data-question-panel data-question-id="{{ question.id }}" aria-labelledby="question-title-{{ question.id }}">
+                <div class="question-panel__meta">
+                    <span class="question-kicker">Question {{ question.position or loop.index }}</span>
+                    <div class="tag-list tag-list--compact">
+                        {% if question.competency %}<span class="tag">{{ question.competency }}</span>{% endif %}
+                        {% if question.difficulty %}<span class="tag tag--muted">{{ question.difficulty|title }}</span>{% endif %}
+                    </div>
+                </div>
 
-<div class="container page-card wide-card">
+                <h2 id="question-title-{{ question.id }}" tabindex="-1">{{ question.question }}</h2>
+                <p class="question-panel__prompt">Structure your answer clearly and include an example or trade-off where relevant.</p>
 
-<h1>{{category}} Interview</h1>
+                <div class="field answer-field">
+                    <label for="answer-{{ question.id }}">Your answer</label>
+                    <textarea id="answer-{{ question.id }}" name="answer_{{ question.id }}" rows="8" placeholder="Type your answer here, or use the microphone button below…" data-answer-input required>{{ saved_answer }}</textarea>
+                    <input id="input-mode-{{ question.id }}" name="input_mode_{{ question.id }}" type="hidden" value="text" data-input-mode>
 
-<form action="/submit_answers" method="POST">
+                    <div class="answer-tools">
+                        <button class="speech-button" type="button" data-speech-button data-target="answer-{{ question.id }}" aria-pressed="false">
+                            <span class="speech-button__icon" aria-hidden="true">●</span>
+                            <span data-speech-label>Speak answer</span>
+                        </button>
+                        <span class="speech-status" data-speech-status aria-live="polite">Voice input is ready.</span>
+                        <output class="word-count" for="answer-{{ question.id }}" data-word-count>0 words</output>
+                    </div>
+                </div>
+            </section>
+            {% endfor %}
+        </div>
 
-{% for question in questions %}
+        <p class="browser-notice" id="speech-unavailable" role="status" hidden>
+            Voice input is not available in this browser. You can complete the full interview using text.
+        </p>
 
-    <h3>{{question[2]}}</h3>
+        <div class="interview-controls card" id="interview-controls" hidden>
+            <button class="button button--quiet" id="previous-question" type="button"><span aria-hidden="true">←</span> Previous</button>
+            <span class="interview-controls__hint">Your answers are saved in this browser as you type.</span>
+            <button class="button button--secondary" id="next-question" type="button">Next question <span aria-hidden="true">→</span></button>
+            <button class="button button--primary" id="submit-interview" type="submit" hidden>Finish and evaluate <span aria-hidden="true">→</span></button>
+        </div>
 
-    <input type="hidden"
-           name="question{{loop.index}}"
-           value="{{question[0]}}">
-
-    <textarea name="answer{{loop.index}}"
-              rows="4"
-              cols="50"
-              required></textarea>
-
-    <br><br>
-
-{% endfor %}
-
-<input type="hidden"
-       name="total_questions"
-       value="{{questions|length}}">
-
-<input type="hidden"
-       name="category"
-       value="{{category}}">
-
-<button type="submit">
-    Submit Answers
-</button>
-
-</form>
-
+        <div class="fallback-submit" data-fallback-submit>
+            <button class="button button--primary" type="submit">Finish and evaluate</button>
+        </div>
+    </form>
+    {% else %}
+    <section class="empty-state card" aria-labelledby="no-questions-title">
+        <span class="empty-state__mark" aria-hidden="true">!</span>
+        <h2 id="no-questions-title">No questions are available yet</h2>
+        <p>We could not load this interview. Return to setup and generate a fresh set of questions.</p>
+        <a class="button button--primary" href="/interview/new/role">Create another interview</a>
+    </section>
+    {% endif %}
 </div>
 
-</body>
-</html>
+<div class="loading-overlay" id="evaluation-loading" role="status" aria-live="polite" hidden>
+    <div class="loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="eyebrow">Gemini is reviewing every answer</p>
+        <h2>Building your feedback report…</h2>
+        <p>We are scoring clarity, technical accuracy, relevance, and depth. Please keep this page open.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview.js') }}" defer></script>
+{% endblock %}

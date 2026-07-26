@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Choose a role | InterviewPilot AI{% endblock %}
+{% block body_class %}app-page setup-page{% endblock %}
+
+{% block content %}
+{% set current_step = 1 %}
+{% set role_options = roles|default(['Software Engineer', 'Python Developer', 'Frontend Developer', 'Data Analyst', 'Data Scientist', 'Machine Learning Engineer'], true) %}
+{% include "_stepper.html" %}
+
+<div class="setup-shell">
+    <header class="page-heading">
+        <p class="eyebrow">Step 1 of 4</p>
+        <h1>Which role are you preparing for?</h1>
+        <p class="lede">We will shape the questions, evaluation criteria, and feedback around your target role.</p>
+    </header>
+
+    <form class="card setup-card" method="post" action="/interview/new/role">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+        <fieldset class="choice-fieldset">
+            <legend class="sr-only">Choose a job role</legend>
+            <div class="role-grid">
+                {% for role_name in role_options %}
+                <label class="role-option">
+                    <input type="radio" name="role" value="{{ role_name }}"{% if selected_role == role_name %} checked{% endif %} required>
+                    <span class="role-option__content">
+                        <span class="role-option__mark" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                        <strong>{{ role_name }}</strong>
+                        <small>Role-specific AI practice</small>
+                    </span>
+                </label>
+                {% endfor %}
+
+                <label class="role-option role-option--custom">
+                    <input type="radio" name="role" value="custom"{% if selected_role and selected_role not in role_options %} checked{% endif %} required>
+                    <span class="role-option__content">
+                        <span class="role-option__mark" aria-hidden="true">+</span>
+                        <strong>Another role</strong>
+                        <small>Enter a role not listed above</small>
+                    </span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="field field--spaced">
+            <label for="custom-role">Custom role <span class="label-optional">optional</span></label>
+            <input id="custom-role" name="custom_role" type="text" value="{% if selected_role and selected_role not in role_options %}{{ selected_role }}{% endif %}" placeholder="For example, Cloud Support Engineer" autocomplete="off">
+            <p class="field__hint">Choose “Another role” above when using this field.</p>
+        </div>
+
+        <div class="form-actions form-actions--end">
+            <a class="button button--quiet" href="/dashboard">Cancel</a>
+            <button class="button button--primary" type="submit">Continue to skills <span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</div>
+{% endblock %}
